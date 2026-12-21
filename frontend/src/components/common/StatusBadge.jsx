@@ -4,28 +4,28 @@ export default function StatusBadge({ status, daysRemaining, showDays = true, si
   const normStatus = (status || '').toLowerCase().trim();
 
   let config = {
-    label: 'No Warranty',
-    bg: 'bg-[#F1F3F1] text-slate-700 border-[#D9DEDA]',
-    dot: 'bg-slate-400',
+    label: 'No warranty',
+    bg: 'bg-[#F4F3EE] text-[#52525B] border-[#E4E2DC]',
+    dot: 'bg-[#A1A1AA]',
   };
 
   if (normStatus === 'active') {
     config = {
       label: 'Active',
-      bg: 'bg-[#EAF6EC] text-[#15803D] border-[#15803D]/20',
+      bg: 'bg-[#ECF7EF] text-[#15803D] border-[#15803D]/15',
       dot: 'bg-[#15803D]',
     };
   } else if (normStatus === 'expiring soon') {
     config = {
-      label: 'Expiring Soon',
-      bg: 'bg-[#FFF5DA] text-[#B7791F] border-[#B7791F]/20',
-      dot: 'bg-[#B7791F]',
+      label: 'Expiring soon',
+      bg: 'bg-[#FEF7E0] text-[#A16207] border-[#A16207]/20',
+      dot: 'bg-[#A16207]',
     };
   } else if (normStatus === 'expired') {
     config = {
       label: 'Expired',
-      bg: 'bg-[#FDECEC] text-[#B42318] border-[#B42318]/20',
-      dot: 'bg-[#B42318]',
+      bg: 'bg-[#FDECEC] text-[#B91C1C] border-[#B91C1C]/15',
+      dot: 'bg-[#B91C1C]',
     };
   }
 
@@ -33,16 +33,20 @@ export default function StatusBadge({ status, daysRemaining, showDays = true, si
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-medium rounded-md border ${config.bg} ${
-        isSm ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs'
+      className={`inline-flex items-center gap-1.5 font-medium rounded-[6px] border whitespace-nowrap ${config.bg} ${
+        isSm ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs'
       }`}
-      title={daysRemaining !== undefined && daysRemaining !== null ? `${daysRemaining} days remaining` : config.label}
+      title={
+        daysRemaining !== undefined && daysRemaining !== null
+          ? `${daysRemaining} days remaining`
+          : config.label
+      }
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${config.dot}`} />
+      <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${config.dot}`} />
       <span>{config.label}</span>
       {showDays && daysRemaining !== undefined && daysRemaining !== null && (
-        <span className="text-[11px] opacity-75 font-mono ml-0.5">
-          ({daysRemaining >= 0 ? `${daysRemaining}d` : `${Math.abs(daysRemaining)}d ago`})
+        <span className="font-mono text-[11px] opacity-80 tabular-nums">
+          {daysRemaining >= 0 ? `${daysRemaining}d left` : `${Math.abs(daysRemaining)}d ago`}
         </span>
       )}
     </span>

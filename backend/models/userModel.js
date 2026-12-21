@@ -41,15 +41,16 @@ async function getAllUsers() {
   return result.rows;
 }
 
-async function updateUser(id, { name, role }) {
+async function updateUser(id, { name, role, password }) {
   const result = await db.query(
     `UPDATE users 
      SET name = COALESCE($1, name),
          role = COALESCE($2, role),
+         password = COALESCE($3, password),
          updated_at = CURRENT_TIMESTAMP
-     WHERE id = $3
+     WHERE id = $4
      RETURNING id, name, email, role, updated_at`,
-    [name, role, id]
+    [name ?? null, role ?? null, password ?? null, id]
   );
   return result.rows[0] || null;
 }

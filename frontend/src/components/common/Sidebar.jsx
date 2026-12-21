@@ -9,17 +9,15 @@ import {
   User,
   Users,
   Tags,
-  ShieldCheck,
-  Building2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Sidebar({ isOpen, onClose, mode = 'user' }) {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
 
   const userNavSections = [
     {
-      title: 'Management',
+      title: 'Workspace',
       items: [
         { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
         { label: 'Products', path: '/products', icon: Package },
@@ -27,11 +25,11 @@ export default function Sidebar({ isOpen, onClose, mode = 'user' }) {
       ],
     },
     {
-      title: 'Records & Vault',
+      title: 'Records and vault',
       items: [
-        { label: 'Service & Repairs', path: '/services', icon: Wrench },
-        { label: 'Documents & Receipts', path: '/documents', icon: FileText },
-        { label: 'Account Profile', path: '/profile', icon: User },
+        { label: 'Service logs', path: '/services', icon: Wrench },
+        { label: 'Document vault', path: '/documents', icon: FileText },
+        { label: 'Account profile', path: '/profile', icon: User },
       ],
     },
   ];
@@ -40,17 +38,17 @@ export default function Sidebar({ isOpen, onClose, mode = 'user' }) {
     {
       title: 'Administration',
       items: [
-        { label: 'System Overview', path: '/admin', icon: LayoutDashboard },
-        { label: 'User Management', path: '/admin/users', icon: Users },
+        { label: 'System overview', path: '/admin', icon: LayoutDashboard },
+        { label: 'Users', path: '/admin/users', icon: Users },
         { label: 'Categories', path: '/admin/categories', icon: Tags },
       ],
     },
     {
-      title: 'System Records',
+      title: 'All records',
       items: [
-        { label: 'All Products', path: '/admin/products', icon: Package },
-        { label: 'All Warranties', path: '/admin/warranties', icon: Shield },
-        { label: 'All Service Records', path: '/admin/services', icon: Wrench },
+        { label: 'Products', path: '/admin/products', icon: Package },
+        { label: 'Warranties', path: '/admin/warranties', icon: Shield },
+        { label: 'Service records', path: '/admin/services', icon: Wrench },
       ],
     },
   ];
@@ -59,74 +57,80 @@ export default function Sidebar({ isOpen, onClose, mode = 'user' }) {
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
           onClick={onClose}
         />
       )}
 
-      {/* Sidebar Container: Deep Ink #101827 */}
       <aside
-        className={`fixed top-16 bottom-0 left-0 z-40 w-64 bg-[#101827] text-slate-300 border-r border-[#172235] transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-16 bottom-0 left-0 z-40 w-64 bg-[#141517] text-[#A1A1AA] border-r border-white/[0.08] transition-transform duration-200 ease-out-expo lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex flex-col h-full py-4 px-3 overflow-y-auto justify-between">
-          <div className="space-y-6">
+        <div className="flex flex-col h-full p-4 overflow-y-auto justify-between">
+          <div>
             {sections.map((section, sIdx) => (
-              <div key={sIdx} className="space-y-1">
-                <div className="px-3 pb-1.5 pt-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div key={sIdx} className={sIdx === 0 ? '' : 'mt-6'}>
+                <div className="px-3 mb-2">
+                  <span className="text-xs font-normal text-[#71717A]">
                     {section.title}
                   </span>
                 </div>
 
-                {section.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <NavLink
-                      key={item.path}
-                      to={item.path}
-                      end={item.path === '/dashboard' || item.path === '/admin'}
-                      onClick={() => onClose && onClose()}
-                      className={({ isActive }) =>
-                        `group flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors ${
-                          isActive
-                            ? 'bg-[#172235] text-white font-semibold border-l-2 border-[#0F6B68]'
-                            : 'text-slate-300 hover:text-white hover:bg-[#172235]/70'
-                        }`
-                      }
-                    >
-                      {({ isActive }) => (
-                        <div className="flex items-center gap-2.5">
-                          <Icon
-                            className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                              isActive ? 'text-[#0F6B68]' : 'text-slate-400 group-hover:text-slate-200'
-                            }`}
-                          />
-                          <span className="truncate">{item.label}</span>
-                        </div>
-                      )}
-                    </NavLink>
-                  );
-                })}
+                <div className="space-y-1">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        end={item.path === '/dashboard' || item.path === '/admin'}
+                        onClick={() => onClose && onClose()}
+                        className={({ isActive }) =>
+                          `group flex items-center gap-2.5 h-9 px-3 rounded-[8px] text-[14px] transition-colors duration-150 ${
+                            isActive
+                              ? 'bg-[#222428] text-[#EDEDED] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                              : 'text-[#A1A1AA] font-normal hover:text-[#EDEDED] hover:bg-white/[0.04]'
+                          }`
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <span className="w-4 h-4 flex items-center justify-center flex-shrink-0">
+                              <Icon
+                                className={`w-4 h-4 transition-colors duration-150 ${
+                                  isActive
+                                    ? 'text-[#499D97]'
+                                    : 'text-[#71717A] group-hover:text-[#A1A1AA]'
+                                }`}
+                                strokeWidth={1.5}
+                              />
+                            </span>
+                            <span className="truncate">{item.label}</span>
+                          </>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </div>
 
-          {/* User & Role Status Bar */}
-          <div className="pt-3 border-t border-[#172235]">
-            <div className="p-3 bg-[#172235] rounded-lg">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-md bg-[#0F6B68] text-white flex items-center justify-center font-bold text-xs">
+          <div className="pt-4 border-t border-white/[0.08]">
+            <div className="p-3 bg-[#1D1F22] rounded-[10px] border border-white/[0.06]">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[6px] bg-[#0F6B68] text-white flex items-center justify-center font-medium text-xs flex-shrink-0">
                   {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-white truncate">{user?.name || 'User'}</p>
-                  <p className="text-[11px] text-slate-400 truncate">
-                    {user?.role === 'admin' ? 'Administrator' : 'Standard User'}
+                  <p className="text-[13px] font-medium text-[#EDEDED] truncate">
+                    {user?.name || 'User'}
+                  </p>
+                  <p className="text-xs text-[#71717A] truncate">
+                    {user?.role === 'admin' ? 'Administrator' : 'Standard account'}
                   </p>
                 </div>
               </div>

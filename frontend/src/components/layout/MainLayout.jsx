@@ -7,12 +7,12 @@ export default function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F7F7F4] flex flex-col antialiased selection:bg-[#0F6B68] selection:text-white">
+    <div className="min-h-screen bg-[#F7F6F2] flex flex-col antialiased selection:bg-[#0F6B68] selection:text-white">
       <Navbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
       <div className="flex flex-1">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} mode="user" />
-        <main className="flex-1 lg:pl-64 transition-all">
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="flex-1 lg:pl-64">
+          <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-8 py-6 lg:py-8">
             <Outlet />
           </div>
         </main>

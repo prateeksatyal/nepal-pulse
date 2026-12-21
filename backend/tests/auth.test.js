@@ -124,5 +124,72 @@ describe('Feature: Authentication & Authorization', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.user.email).toBe('user@warranty.com');
     });
+
+    it('should update password when valid currentPassword and newPassword are provided', async () => {
+      const regRes = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Password Tester',
+          email: 'pw.tester@test.com',
+          password: 'oldpassword',
+        });
+
+      const updateRes = await request(app)
+        .put('/api/auth/profile')
+        .set('Authorization', `Bearer ${regRes.body.token}`)
+        .send({
+          name: 'Password Tester Updated',
+          currentPassword: 'oldpassword',
+          newPassword: 'newpassword123',
+        });
+
+      expect(updateRes.statusCode).toBe(200);
+      expect(updateRes.body.success).toBe(true);
+
+      const loginNew = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'pw.tester@test.com', password: 'newpassword123' });
+
+      expect(loginNew.statusCode).toBe(200);
+      expect(loginNew.body.success).toBe(true);
+    });
+  });
+
+  describe('POST /api/auth/firebase', () => {
+    it('should reject request without idToken', async () => {
+      const res = await request(app).post('/api/auth/firebase').send({});
+      expect(res.statusCode).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should reject malformed idToken', async () => {
+      const res = await request(app)
+        .post('/api/auth/firebase')
+        .send({ idToken: 'not-a-jwt' });
+      expect(res.statusCode).toBe(401);
+      expect(res.body.success).toBe(false);
+    });
+
+    it('should authenticate and provision a user from a Firebase ID token', async () => {
+      const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+      const payload = Buffer.from(
+        JSON.stringify({
+          email: 'firebase.user@test.com',
+          name: 'Firebase User',
+          sub: 'fb-uid-123',
+        })
+      ).toString('base64url');
+      const mockToken = `${header}.${payload}.signature`;
+
+      const res = await request(app)
+        .post('/api/auth/firebase')
+        .send({ idToken: mockToken });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.token).toBeDefined();
+      expect(res.body.user.email).toBe('firebase.user@test.com');
+      expect(res.body.user.authProvider).toBe('firebase');
+    });
   });
 });

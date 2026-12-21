@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   Package,
   Plus,
-  Filter,
   Eye,
   Edit2,
   Trash2,
@@ -11,9 +10,6 @@ import {
   List,
   FileText,
   Wrench,
-  Search,
-  ExternalLink,
-  Shield,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 import SearchBar from '../../components/forms/SearchBar';
@@ -35,9 +31,8 @@ export default function ProductsPage() {
   const [order, setOrder] = useState('DESC');
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
-  const [viewMode, setViewMode] = useState('table'); // 'table' or 'grid'
+  const [viewMode, setViewMode] = useState('table');
 
-  // Delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -107,34 +102,34 @@ export default function ProductsPage() {
   };
 
   return (
-    <div className="w-full space-y-5">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-[#D9DEDA]">
+    <div className="w-full space-y-6 animate-fade-rise">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[#E4E2DC]">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#101827] tracking-tight">
+          <div className="flex items-baseline gap-3">
+            <h1 className="text-[28px] font-medium text-[#18181B] tracking-[-0.02em] leading-[1.15]">
               Products
             </h1>
-            <span className="px-2 py-0.5 text-xs font-semibold rounded bg-[#F1F3F1] text-slate-700 border border-[#D9DEDA]">
-              {pagination.total || products.length}
+            <span className="text-xs font-mono text-[#71717A] tabular-nums">
+              {pagination.total || products.length} total
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            View and manage registered equipment, purchase dates, and warranty status.
+          <p className="text-[14px] text-[#71717A] mt-1">
+            Registered equipment, purchase dates, and warranty status
           </p>
         </div>
 
         <Link
           to="/products/new"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0F6B68] hover:bg-[#0B5754] text-white text-xs font-semibold rounded-md transition-colors shadow-xs"
+          className="inline-flex items-center gap-2 h-9 px-4 bg-[#0F6B68] hover:bg-[#0B5552] text-white text-[13px] font-medium rounded-[8px] transition-colors duration-150 shadow-xs"
         >
-          <Plus className="w-4 h-4" />
-          <span>Add Product</span>
+          <Plus className="w-4 h-4" strokeWidth={1.5} />
+          <span>Add product</span>
         </Link>
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="bg-white p-4 rounded-lg border border-[#D9DEDA] space-y-3">
+      <div className="bg-white p-4 rounded-[12px] border border-[#E4E2DC] space-y-4">
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="flex-1 w-full">
             <SearchBar
@@ -143,40 +138,43 @@ export default function ProductsPage() {
                 setSearch(val);
                 setPage(1);
               }}
-              placeholder="Search products by name, brand, model, or serial number..."
+              placeholder="Search products, brands, or serials"
             />
           </div>
 
           <div className="flex items-center gap-2 w-full md:w-auto justify-end">
-            <div className="flex items-center border border-[#D9DEDA] rounded-md p-0.5 bg-[#F1F3F1]">
+            <div className="flex items-center border border-[#E4E2DC] rounded-[8px] p-1 bg-[#F7F6F2]">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded transition-colors ${
-                  viewMode === 'table' ? 'bg-white shadow-xs text-[#0F6B68]' : 'text-slate-500 hover:text-slate-800'
+                className={`p-1.5 rounded-[6px] transition-colors duration-150 ${
+                  viewMode === 'table'
+                    ? 'bg-white shadow-xs text-[#18181B]'
+                    : 'text-[#71717A] hover:text-[#18181B]'
                 }`}
                 title="Table view"
               >
-                <List className="w-4 h-4" />
+                <List className="w-4 h-4" strokeWidth={1.5} />
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded transition-colors ${
-                  viewMode === 'grid' ? 'bg-white shadow-xs text-[#0F6B68]' : 'text-slate-500 hover:text-slate-800'
+                className={`p-1.5 rounded-[6px] transition-colors duration-150 ${
+                  viewMode === 'grid'
+                    ? 'bg-white shadow-xs text-[#18181B]'
+                    : 'text-[#71717A] hover:text-[#18181B]'
                 }`}
                 title="Grid view"
               >
-                <LayoutGrid className="w-4 h-4" />
+                <LayoutGrid className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           </div>
         </div>
 
-        {/* Controls Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#D9DEDA] text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#E4E2DC]">
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-xs font-normal text-[#71717A] mb-1.5">
               Category
             </label>
             <select
@@ -185,9 +183,9 @@ export default function ProductsPage() {
                 setCategoryId(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-2.5 py-1.5 bg-white border border-[#D9DEDA] rounded-md focus:outline-none focus:ring-1 focus:ring-[#0F6B68] text-slate-800"
+              className="w-full h-9 px-3 bg-white border border-[#E4E2DC] rounded-[8px] text-[13px] text-[#18181B] focus:outline-none focus:ring-2 focus:ring-[#0F6B68]/20 focus:border-[#0F6B68]"
             >
-              <option value="">All Categories</option>
+              <option value="">All categories</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -197,8 +195,8 @@ export default function ProductsPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-              Warranty Status
+            <label className="block text-xs font-normal text-[#71717A] mb-1.5">
+              Warranty status
             </label>
             <select
               value={status}
@@ -206,19 +204,19 @@ export default function ProductsPage() {
                 setStatus(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-2.5 py-1.5 bg-white border border-[#D9DEDA] rounded-md focus:outline-none focus:ring-1 focus:ring-[#0F6B68] text-slate-800"
+              className="w-full h-9 px-3 bg-white border border-[#E4E2DC] rounded-[8px] text-[13px] text-[#18181B] focus:outline-none focus:ring-2 focus:ring-[#0F6B68]/20 focus:border-[#0F6B68]"
             >
-              <option value="">All Statuses</option>
+              <option value="">All statuses</option>
               <option value="active">Active</option>
-              <option value="expiring soon">Expiring Soon (&lt; 30d)</option>
+              <option value="expiring soon">Expiring soon (&lt; 30d)</option>
               <option value="expired">Expired</option>
-              <option value="no warranty">No Warranty</option>
+              <option value="no warranty">No warranty</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-              Sort By
+            <label className="block text-xs font-normal text-[#71717A] mb-1.5">
+              Sort by
             </label>
             <select
               value={`${sortBy}-${order}`}
@@ -228,77 +226,75 @@ export default function ProductsPage() {
                 setOrder(ord);
                 setPage(1);
               }}
-              className="w-full px-2.5 py-1.5 bg-white border border-[#D9DEDA] rounded-md focus:outline-none focus:ring-1 focus:ring-[#0F6B68] text-slate-800"
+              className="w-full h-9 px-3 bg-white border border-[#E4E2DC] rounded-[8px] text-[13px] text-[#18181B] focus:outline-none focus:ring-2 focus:ring-[#0F6B68]/20 focus:border-[#0F6B68]"
             >
-              <option value="created_at-DESC">Recently Added (Newest)</option>
-              <option value="name-ASC">Product Name (A &rarr; Z)</option>
-              <option value="brand-ASC">Brand Name (A &rarr; Z)</option>
-              <option value="purchase_date-DESC">Purchase Date (Newest)</option>
-              <option value="warranty_end_date-ASC">Warranty Expiry (Soonest)</option>
+              <option value="created_at-DESC">Recently added</option>
+              <option value="name-ASC">Product name (A to Z)</option>
+              <option value="brand-ASC">Brand name (A to Z)</option>
+              <option value="purchase_date-DESC">Purchase date (newest)</option>
+              <option value="warranty_end_date-ASC">Warranty expiry (soonest)</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* Content Area */}
+      {/* Content */}
       {loading ? (
-        <LoadingSpinner label="Loading products..." />
+        <LoadingSpinner label="Loading products" />
       ) : products.length === 0 ? (
         <EmptyState
           title="No products found"
           description={
             search || categoryId || status
-              ? "No products match the filter criteria."
-              : "No equipment registered yet. Add your first product to begin."
+              ? 'No products match the current filters.'
+              : 'No equipment registered yet. Add your first product to begin.'
           }
           icon={Package}
           actionButton={
             <Link
               to="/products/new"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0F6B68] hover:bg-[#0B5754] text-white text-xs font-semibold rounded-md transition-colors"
+              className="inline-flex items-center gap-2 h-9 px-4 bg-[#0F6B68] hover:bg-[#0B5552] text-white text-[13px] font-medium rounded-[8px] transition-colors duration-150"
             >
-              <Plus className="w-4 h-4" />
-              <span>Add Product</span>
+              <Plus className="w-4 h-4" strokeWidth={1.5} />
+              <span>Add product</span>
             </Link>
           }
         />
       ) : viewMode === 'table' ? (
-        /* Data Table View (Desktop table + Mobile cards) */
-        <div className="bg-white rounded-lg border border-[#D9DEDA] overflow-hidden">
-          {/* Desktop Table View */}
+        <div className="bg-white rounded-[12px] border border-[#E4E2DC] overflow-hidden">
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#F1F3F1] border-b border-[#D9DEDA] text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                  <th className="py-3 px-4">Product & Model</th>
-                  <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Purchase Info</th>
-                  <th className="py-3 px-4">Warranty Status</th>
-                  <th className="py-3 px-4 text-center">Files & Repairs</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                <tr className="bg-[#FAF9F6] border-b border-[#E4E2DC] text-xs font-medium text-[#71717A]">
+                  <th className="py-3 px-4 font-medium">Product and model</th>
+                  <th className="py-3 px-4 font-medium">Category</th>
+                  <th className="py-3 px-4 font-medium">Purchase info</th>
+                  <th className="py-3 px-4 font-medium">Warranty status</th>
+                  <th className="py-3 px-4 font-medium text-center">Files and repairs</th>
+                  <th className="py-3 px-4 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9DEDA]">
+              <tbody className="divide-y divide-[#E4E2DC]">
                 {products.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F8FAF9] transition-colors">
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded bg-[#F1F3F1] text-slate-700 font-bold flex items-center justify-center border border-[#D9DEDA] flex-shrink-0 text-xs">
+                  <tr key={p.id} className="table-row-hover">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-[6px] bg-[#F7F6F2] text-[#52525B] font-medium flex items-center justify-center border border-[#E4E2DC] flex-shrink-0 text-xs">
                           {p.name ? p.name.charAt(0).toUpperCase() : 'P'}
                         </div>
-                        <div className="overflow-hidden">
+                        <div className="min-w-0">
                           <Link
                             to={`/products/${p.id}`}
-                            className="font-semibold text-[#101827] hover:text-[#0F6B68] transition-colors truncate block"
+                            className="font-medium text-[#18181B] hover:text-[#0F6B68] transition-colors duration-150 truncate block"
                           >
                             {p.name}
                           </Link>
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                          <div className="flex items-center gap-1.5 text-xs text-[#71717A]">
                             <span>{p.brand}</span>
-                            {p.model && <span>&bull; {p.model}</span>}
+                            {p.model && <span>&middot; {p.model}</span>}
                             {p.serial_number && (
-                              <span className="font-mono text-[10px] text-slate-400">
-                                (SN: {p.serial_number})
+                              <span className="font-mono text-[11px] text-[#71717A]">
+                                SN {p.serial_number}
                               </span>
                             )}
                           </div>
@@ -306,64 +302,64 @@ export default function ProductsPage() {
                       </div>
                     </td>
 
-                    <td className="py-3 px-4 text-slate-600">
-                      {p.category_name || <span className="italic text-slate-400">Uncategorized</span>}
+                    <td className="py-3.5 px-4 text-[#52525B]">
+                      {p.category_name || <span className="text-[#71717A]">Uncategorized</span>}
                     </td>
 
-                    <td className="py-3 px-4 text-slate-600">
-                      <div>{formatDate(p.purchase_date)}</div>
+                    <td className="py-3.5 px-4 font-mono text-xs tabular-nums">
+                      <div className="text-[#18181B]">{formatDate(p.purchase_date)}</div>
                       {p.purchase_price > 0 && (
-                        <span className="text-[11px] font-mono text-slate-500">
+                        <span className="text-[#71717A]">
                           {formatCurrency(p.purchase_price)}
                         </span>
                       )}
                     </td>
 
-                    <td className="py-3 px-4">
+                    <td className="py-3.5 px-4">
                       <StatusBadge status={p.warranty_status} daysRemaining={p.days_remaining} size="sm" />
                       {p.warranty_end_date && (
-                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                        <div className="text-[11px] text-[#71717A] font-mono tabular-nums mt-1">
                           {formatDate(p.warranty_end_date)}
                         </div>
                       )}
                     </td>
 
-                    <td className="py-3 px-4 text-center">
-                      <div className="inline-flex items-center gap-2 text-[11px] text-slate-500">
-                        <span className="inline-flex items-center gap-1">
-                          <FileText className="w-3 h-3 text-slate-400" />
+                    <td className="py-3.5 px-4 text-center">
+                      <div className="inline-flex items-center gap-3 text-xs font-mono text-[#71717A] tabular-nums">
+                        <span className="inline-flex items-center gap-1" title="Receipts">
+                          <FileText className="w-3.5 h-3.5" strokeWidth={1.5} />
                           <span>{p.receipt_count || 0}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Wrench className="w-3 h-3 text-slate-400" />
+                        <span className="inline-flex items-center gap-1" title="Repairs">
+                          <Wrench className="w-3.5 h-3.5" strokeWidth={1.5} />
                           <span>{p.service_count || 0}</span>
                         </span>
                       </div>
                     </td>
 
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3.5 px-4 text-right">
                       <div className="inline-flex items-center gap-1">
                         <Link
                           to={`/products/${p.id}`}
-                          className="p-1.5 text-slate-600 hover:text-[#0F6B68] hover:bg-[#F1F3F1] rounded transition-colors"
-                          title="View product details"
+                          className="p-2 text-[#71717A] hover:text-[#0F6B68] hover:bg-[#F7F6F2] rounded-[6px] transition-colors duration-150"
+                          title="View details"
                         >
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4" strokeWidth={1.5} />
                         </Link>
                         <Link
                           to={`/products/${p.id}/edit`}
-                          className="p-1.5 text-slate-600 hover:text-[#101827] hover:bg-[#F1F3F1] rounded transition-colors"
+                          className="p-2 text-[#71717A] hover:text-[#18181B] hover:bg-[#F7F6F2] rounded-[6px] transition-colors duration-150"
                           title="Edit product"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-4 h-4" strokeWidth={1.5} />
                         </Link>
                         <button
                           type="button"
                           onClick={() => handleDeleteClick(p)}
-                          className="p-1.5 text-slate-400 hover:text-[#B42318] hover:bg-[#FDECEC] rounded transition-colors"
+                          className="p-2 text-[#71717A] hover:text-[#B91C1C] hover:bg-[#FDECEC] rounded-[6px] transition-colors duration-150"
                           title="Delete product"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                         </button>
                       </div>
                     </td>
@@ -373,52 +369,42 @@ export default function ProductsPage() {
             </table>
           </div>
 
-          {/* Mobile Stacked Record View */}
-          <div className="block md:hidden divide-y divide-[#D9DEDA]">
+          <div className="block md:hidden divide-y divide-[#E4E2DC]">
             {products.map((p) => (
-              <div key={p.id} className="p-4 space-y-2.5 hover:bg-[#F8FAF9] transition-colors">
+              <div key={p.id} className="p-4 space-y-2.5 table-row-hover">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <Link
                       to={`/products/${p.id}`}
-                      className="font-bold text-sm text-[#101827] hover:text-[#0F6B68] truncate block"
+                      className="font-medium text-[14px] text-[#18181B] hover:text-[#0F6B68] truncate block"
                     >
                       {p.name}
                     </Link>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#71717A] mt-0.5">
                       {p.brand} {p.category_name ? `· ${p.category_name}` : ''}
                     </p>
                   </div>
                   <StatusBadge status={p.warranty_status} daysRemaining={p.days_remaining} size="sm" />
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
-                  <span>
+                <div className="flex items-center justify-between text-xs text-[#52525B] pt-1">
+                  <span className="font-mono tabular-nums">
                     {formatDate(p.purchase_date)}
                     {p.purchase_price > 0 ? ` · ${formatCurrency(p.purchase_price)}` : ''}
                   </span>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to={`/products/${p.id}`}
-                      className="p-1 text-slate-600 hover:text-[#0F6B68]"
-                      title="View"
-                    >
-                      <Eye className="w-4 h-4" />
+                  <div className="flex items-center gap-1">
+                    <Link to={`/products/${p.id}`} className="p-1.5 text-[#71717A] hover:text-[#0F6B68]">
+                      <Eye className="w-4 h-4" strokeWidth={1.5} />
                     </Link>
-                    <Link
-                      to={`/products/${p.id}/edit`}
-                      className="p-1 text-slate-600 hover:text-[#101827]"
-                      title="Edit"
-                    >
-                      <Edit2 className="w-4 h-4" />
+                    <Link to={`/products/${p.id}/edit`} className="p-1.5 text-[#71717A] hover:text-[#18181B]">
+                      <Edit2 className="w-4 h-4" strokeWidth={1.5} />
                     </Link>
                     <button
                       type="button"
                       onClick={() => handleDeleteClick(p)}
-                      className="p-1 text-slate-400 hover:text-[#B42318]"
-                      title="Delete"
+                      className="p-1.5 text-[#71717A] hover:text-[#B91C1C]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -435,51 +421,52 @@ export default function ProductsPage() {
           />
         </div>
       ) : (
-        /* Grid Card View */
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {products.map((p) => (
               <div
                 key={p.id}
-                className="bg-white rounded-lg border border-[#D9DEDA] p-4 flex flex-col justify-between"
+                className="bg-white rounded-[12px] border border-[#E4E2DC] p-5 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="text-[11px] text-slate-600 font-medium">
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <span className="text-xs text-[#71717A]">
                       {p.category_name || 'Uncategorized'}
                     </span>
                     <StatusBadge status={p.warranty_status} daysRemaining={p.days_remaining} size="sm" />
                   </div>
 
-                  <h3 className="text-sm font-bold text-[#101827] tracking-tight truncate">
+                  <h3 className="text-[15px] font-medium text-[#18181B] truncate">
                     {p.name}
                   </h3>
-                  <p className="text-xs text-slate-500 mb-3">
-                    {p.brand} {p.model ? `• ${p.model}` : ''}
+                  <p className="text-xs text-[#71717A] mt-0.5 mb-4">
+                    {p.brand} {p.model ? `· ${p.model}` : ''}
                   </p>
 
-                  <div className="grid grid-cols-2 gap-2 py-2 border-t border-[#D9DEDA] text-xs">
+                  <div className="grid grid-cols-2 gap-3 py-3 border-t border-[#E4E2DC] text-xs">
                     <div>
-                      <p className="text-[10px] text-slate-400">Purchased</p>
-                      <p className="font-medium text-slate-700">{formatDate(p.purchase_date)}</p>
+                      <p className="text-[#71717A]">Purchased</p>
+                      <p className="font-mono text-[#18181B] tabular-nums mt-0.5">
+                        {formatDate(p.purchase_date)}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-slate-400">Cost</p>
-                      <p className="font-medium text-slate-700 font-mono">
+                      <p className="text-[#71717A]">Price</p>
+                      <p className="font-mono text-[#18181B] tabular-nums mt-0.5">
                         {p.purchase_price > 0 ? formatCurrency(p.purchase_price) : '—'}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#D9DEDA] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-slate-400">
+                <div className="pt-3 border-t border-[#E4E2DC] flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-3 font-mono text-[#71717A] tabular-nums">
                     <span className="flex items-center gap-1" title="Receipts">
-                      <FileText className="w-3 h-3" />
+                      <FileText className="w-3.5 h-3.5" strokeWidth={1.5} />
                       {p.receipt_count || 0}
                     </span>
                     <span className="flex items-center gap-1" title="Repairs">
-                      <Wrench className="w-3 h-3" />
+                      <Wrench className="w-3.5 h-3.5" strokeWidth={1.5} />
                       {p.service_count || 0}
                     </span>
                   </div>
@@ -487,25 +474,25 @@ export default function ProductsPage() {
                   <div className="flex items-center gap-1">
                     <Link
                       to={`/products/${p.id}`}
-                      className="p-1 text-slate-600 hover:text-[#0F6B68] rounded transition-colors"
+                      className="p-1.5 text-[#71717A] hover:text-[#0F6B68] rounded-[6px] transition-colors duration-150"
                       title="View"
                     >
-                      <Eye className="w-3.5 h-3.5" />
+                      <Eye className="w-4 h-4" strokeWidth={1.5} />
                     </Link>
                     <Link
                       to={`/products/${p.id}/edit`}
-                      className="p-1 text-slate-600 hover:text-slate-900 rounded transition-colors"
+                      className="p-1.5 text-[#71717A] hover:text-[#18181B] rounded-[6px] transition-colors duration-150"
                       title="Edit"
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" strokeWidth={1.5} />
                     </Link>
                     <button
                       type="button"
                       onClick={() => handleDeleteClick(p)}
-                      className="p-1 text-slate-400 hover:text-[#B42318] rounded transition-colors"
+                      className="p-1.5 text-[#71717A] hover:text-[#B91C1C] rounded-[6px] transition-colors duration-150"
                       title="Delete"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -513,7 +500,7 @@ export default function ProductsPage() {
             ))}
           </div>
 
-          <div className="bg-white rounded-lg border border-[#D9DEDA] overflow-hidden">
+          <div className="bg-white rounded-[12px] border border-[#E4E2DC] overflow-hidden">
             <Pagination
               currentPage={pagination.page || 1}
               totalPages={pagination.totalPages || 1}
@@ -525,12 +512,11 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       <ConfirmModal
         isOpen={deleteModalOpen}
-        title="Delete Product"
-        message={`Are you sure you want to delete "${productToDelete?.name}"? All associated warranties, purchase receipts, and service logs will be permanently removed.`}
-        confirmText="Delete Product"
+        title="Delete product"
+        message={`Are you sure you want to delete "${productToDelete?.name}"? All associated warranties, receipts, and service logs will be removed.`}
+        confirmText="Delete product"
         loading={deleting}
         onConfirm={handleConfirmDelete}
         onClose={() => setDeleteModalOpen(false)}

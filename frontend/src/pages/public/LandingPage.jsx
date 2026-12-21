@@ -9,12 +9,6 @@ import {
   Search,
   ArrowRight,
   Clock,
-  Check,
-  Shield,
-  Layers,
-  ChevronRight,
-  Database,
-  Lock,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -24,33 +18,33 @@ export default function LandingPage() {
 
   const capabilities = [
     {
-      title: 'Centralized Asset Inventory',
-      desc: 'Catalog hardware assets with model identifiers, serial numbers, categories, purchase dates, and vendor details in one unified repository.',
+      title: 'Centralized asset inventory',
+      desc: 'Catalog equipment with model numbers, serial numbers, purchase dates, and vendor details in one searchable ledger.',
       icon: Package,
     },
     {
-      title: 'Automated Warranty Tracking',
-      desc: 'Real-time term calculation tracking active, expiring soon (under 30 days), and expired warranty policies automatically.',
+      title: 'Automated warranty countdowns',
+      desc: 'Track active, expiring under 30 days, and expired policies with live remaining-day calculations.',
       icon: Clock,
     },
     {
-      title: 'Maintenance & Service Logs',
-      desc: 'Record repair events, authorized service centers, parts replacement notes, and maintenance expenses per asset.',
+      title: 'Maintenance and service logs',
+      desc: 'Record repair visits, service centers, replacement parts, and out-of-pocket costs per device.',
       icon: Wrench,
     },
     {
-      title: 'Private Document Vault',
-      desc: 'Store original purchase invoices and warranty registration cards in private cloud object storage with secure server-side retrieval.',
+      title: 'Private document vault',
+      desc: 'Keep original purchase invoices and warranty cards in private object storage with signed retrieval links.',
       icon: FileCheck,
     },
     {
-      title: 'Email Expiry Alerts',
-      desc: 'Automated notification dispatch warning users in advance of expiring coverage periods to ensure timely renewals and claims.',
+      title: 'Advance expiry alerts',
+      desc: 'Dispatch email reminders before coverage lapses so claims and renewals happen on time.',
       icon: BellRing,
     },
     {
-      title: 'Structured Multi-Criteria Search',
-      desc: 'Instant query filtering across product titles, brands, models, serial numbers, and classifications.',
+      title: 'Structured search and filters',
+      desc: 'Filter inventory instantly across product names, brands, categories, serial numbers, and coverage status.',
       icon: Search,
     },
   ];
@@ -58,210 +52,241 @@ export default function LandingPage() {
   const workflowSteps = [
     {
       step: '01',
-      title: 'Register Equipment',
-      desc: 'Add products with model, serial, purchase date, price, and upload the purchase receipt.',
+      title: 'Register equipment',
+      desc: 'Add each product with its model, serial number, purchase date, price, and original invoice.',
     },
     {
       step: '02',
-      title: 'Bind Warranty Agreements',
-      desc: 'Attach manufacturer coverage terms, extended warranty providers, and policy cards.',
+      title: 'Attach warranty terms',
+      desc: 'Bind manufacturer coverage dates, extended protection plans, and scanned policy cards.',
     },
     {
       step: '03',
-      title: 'Monitor & Maintain',
-      desc: 'Receive automated expiry reminders, log diagnostic repairs, and audit servicing costs.',
+      title: 'Monitor and maintain',
+      desc: 'Track upcoming expirations, send reminder alerts, and log every service visit in one history.',
+    },
+  ];
+
+  const previewRows = [
+    {
+      name: 'MacBook Pro 16"',
+      meta: 'Apple · Laptop · SN C02Z84',
+      provider: 'AppleCare+ Protection',
+      status: 'active',
+      daysRemaining: 240,
+      progress: 68,
+      barColor: 'bg-[#15803D]',
+    },
+    {
+      name: 'Dell UltraSharp 32"',
+      meta: 'Dell · Monitor · SN DL9912',
+      provider: 'Dell ProSupport',
+      status: 'expiring soon',
+      daysRemaining: 18,
+      progress: 12,
+      barColor: 'bg-[#A16207]',
+    },
+    {
+      name: 'ThinkPad X1 Carbon',
+      meta: 'Lenovo · Laptop · SN PF3K81',
+      provider: 'Premier Onsite 3Y',
+      status: 'active',
+      daysRemaining: 412,
+      progress: 82,
+      barColor: 'bg-[#15803D]',
+    },
+    {
+      name: 'Sony WH-1000XM5',
+      meta: 'Sony · Audio · SN SN4420',
+      provider: 'Manufacturer Standard',
+      status: 'expired',
+      daysRemaining: -42,
+      progress: 0,
+      barColor: 'bg-[#B91C1C]',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F7F4] flex flex-col antialiased selection:bg-[#0F6B68] selection:text-white">
-      {/* Top Navigation */}
-      <header className="bg-white border-b border-[#D9DEDA] sticky top-0 z-30">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div className="min-h-screen bg-[#F7F6F2] text-[#18181B] flex flex-col antialiased selection:bg-[#0F6B68] selection:text-white">
+      {/* Quiet Navigation */}
+      <header className="bg-[#F7F6F2]/90 backdrop-blur-sm border-b border-[#E4E2DC] sticky top-0 z-30">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#0F6B68] text-white flex items-center justify-center font-bold">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-[8px] bg-[#0F6B68] text-white flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
             </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-[#101827] tracking-tight text-base leading-tight">
-                WarrantyFlow
-              </span>
-              <span className="text-[11px] font-medium text-slate-500 leading-none">
-                Warranty Management System
-              </span>
-            </div>
+            <span className="font-semibold text-[#18181B] text-[16px] leading-none">
+              WarrantyFlow
+            </span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <nav className="flex items-center gap-5">
             {user ? (
               <Link
                 to={user.role === 'admin' ? '/admin' : '/dashboard'}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F6B68] hover:bg-[#0B5754] rounded-md transition-colors"
+                className="inline-flex items-center gap-2 h-9 px-4 text-[14px] font-medium text-white bg-[#0F6B68] hover:bg-[#0B5552] rounded-[8px] transition-colors duration-150"
               >
-                <span>Open Application</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Open workspace</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:text-[#111827] hover:bg-[#F1F3F1] rounded-md transition-colors"
+                  className="text-[14px] font-normal text-[#52525B] hover:text-[#18181B] transition-colors duration-150"
                 >
-                  Sign In
+                  Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#0F6B68] hover:bg-[#0B5754] rounded-md transition-colors"
+                  className="inline-flex items-center h-9 px-4 text-[14px] font-medium text-white bg-[#0F6B68] hover:bg-[#0B5552] rounded-[8px] transition-colors duration-150"
                 >
-                  Create Account
+                  Create account
                 </Link>
               </>
             )}
-          </div>
+          </nav>
         </div>
       </header>
 
-      {/* Hero Section: Editorial Asymmetric Layout (LEFT: Copy, RIGHT: Live UI Preview) */}
-      <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Eyebrow, Headline, Value, CTA */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#F1F3F1] border border-[#D9DEDA] text-slate-700 text-xs font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0F6B68]" />
-              <span>Warranty & Asset Management</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#101827] tracking-tight leading-[1.15]">
-              Manage your products, warranties and repair records in one place.
+      {/* Hero: Asymmetric Split */}
+      <section className="py-16 lg:py-24 px-6 lg:px-8 max-w-[1440px] mx-auto w-full animate-fade-rise">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left: Headline, Subhead, Primary + Secondary CTA */}
+          <div className="lg:col-span-5 space-y-6">
+            <h1 className="text-[36px] sm:text-[44px] lg:text-[52px] font-medium text-[#18181B] tracking-[-0.025em] leading-[1.06]">
+              Track every product warranty before coverage lapses
             </h1>
 
-            <p className="text-base text-slate-600 leading-relaxed font-normal">
-              Track coverage dates, organize purchase invoices, log repair costs, and receive automated expiration warnings before protection lapses.
+            <p className="text-[18px] text-[#52525B] leading-[1.55] max-w-[34rem] font-normal">
+              Keep hardware serials, purchase receipts, expiration countdowns, and repair history in one calm ledger
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 to="/register"
-                className="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0F6B68] hover:bg-[#0B5754] rounded-md transition-colors inline-flex items-center gap-2 shadow-xs"
+                className="inline-flex items-center gap-2 h-11 px-5 text-[14px] font-medium text-white bg-[#0F6B68] hover:bg-[#0B5552] rounded-[8px] transition-colors duration-150 shadow-xs"
               >
-                <span>Get Started</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Create account</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
               </Link>
               <Link
                 to="/login"
-                className="px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-[#D9DEDA] hover:bg-[#F1F3F1] rounded-md transition-colors"
+                className="inline-flex items-center h-11 px-5 text-[14px] font-medium text-[#18181B] bg-white border border-[#E4E2DC] hover:bg-[#EFECE6] rounded-[8px] transition-colors duration-150"
               >
-                Sign In to Workspace
+                Sign in
               </Link>
-            </div>
-
-            <div className="pt-4 border-t border-[#D9DEDA] grid grid-cols-3 gap-4 text-xs">
-              <div>
-                <p className="font-bold text-[#101827]">Warranty Tracking</p>
-                <p className="text-slate-500 text-[11px]">Active countdowns</p>
-              </div>
-              <div>
-                <p className="font-bold text-[#101827]">Document Vault</p>
-                <p className="text-slate-500 text-[11px]">Receipts & cards</p>
-              </div>
-              <div>
-                <p className="font-bold text-[#101827]">Expiration Alerts</p>
-                <p className="text-slate-500 text-[11px]">Advance reminders</p>
-              </div>
             </div>
           </div>
 
-          {/* Right Column: Actual Real UI Interface Preview */}
-          <div className="lg:col-span-6">
-            <div className="bg-white rounded-lg border border-[#D9DEDA] shadow-sm overflow-hidden">
-              {/* Fake App Window Titlebar */}
-              <div className="bg-[#F1F3F1] px-4 py-3 border-b border-[#D9DEDA] flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
-                  <span className="text-[11px] font-mono text-slate-500 ml-2">app.warrantyflow.com/dashboard</span>
+          {/* Right: Live Product Ledger Moment */}
+          <div className="lg:col-span-7">
+            <div className="bg-white rounded-[16px] border border-[#E4E2DC] shadow-md overflow-hidden">
+              {/* Ledger Header */}
+              <div className="bg-[#FAF9F6] px-6 py-4 border-b border-[#E4E2DC] flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="text-[14px] font-medium text-[#18181B]">
+                    Coverage ledger
+                  </span>
+                  <span className="text-xs font-mono text-[#71717A]">
+                    14 tracked assets
+                  </span>
                 </div>
-                <span className="text-[11px] font-medium text-[#15803D] bg-[#EAF6EC] px-2 py-0.5 rounded">
-                  System Operational
+                <span className="text-xs font-mono text-[#15803D] tabular-nums">
+                  71% active coverage
                 </span>
               </div>
 
-              {/* Inside Dashboard View */}
-              <div className="p-5 space-y-4">
-                {/* 4 Mini KPI Cards */}
-                <div className="grid grid-cols-4 gap-2.5">
-                  <div className="p-3 bg-[#F7F7F4] border border-[#D9DEDA] rounded-md">
-                    <span className="text-[10px] font-semibold text-slate-500 uppercase block">Products</span>
-                    <span className="text-lg font-bold text-[#101827]">14</span>
+              {/* Proportional Coverage Bar + 4 Compact Numeric Stats */}
+              <div className="p-6 space-y-6">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="p-4 bg-[#F7F6F2] border border-[#E4E2DC] rounded-[10px]">
+                    <span className="text-xs text-[#71717A] block">Products</span>
+                    <span className="text-[24px] font-medium text-[#18181B] leading-tight mt-1 block tabular-nums">
+                      14
+                    </span>
                   </div>
-                  <div className="p-3 bg-[#F7F7F4] border border-[#D9DEDA] rounded-md">
-                    <span className="text-[10px] font-semibold text-slate-500 uppercase block">Active</span>
-                    <span className="text-lg font-bold text-[#15803D]">10</span>
+                  <div className="p-4 bg-[#F7F6F2] border border-[#E4E2DC] rounded-[10px]">
+                    <span className="text-xs text-[#71717A] block">Active</span>
+                    <span className="text-[24px] font-medium text-[#15803D] leading-tight mt-1 block tabular-nums">
+                      10
+                    </span>
                   </div>
-                  <div className="p-3 bg-[#F7F7F4] border border-[#D9DEDA] rounded-md">
-                    <span className="text-[10px] font-semibold text-slate-500 uppercase block">Expiring</span>
-                    <span className="text-lg font-bold text-[#B7791F]">2</span>
+                  <div className="p-4 bg-[#F7F6F2] border border-[#E4E2DC] rounded-[10px]">
+                    <span className="text-xs text-[#71717A] block">Expiring soon</span>
+                    <span className="text-[24px] font-medium text-[#A16207] leading-tight mt-1 block tabular-nums">
+                      2
+                    </span>
                   </div>
-                  <div className="p-3 bg-[#F7F7F4] border border-[#D9DEDA] rounded-md">
-                    <span className="text-[10px] font-semibold text-slate-500 uppercase block">Expired</span>
-                    <span className="text-lg font-bold text-[#B42318]">2</span>
+                  <div className="p-4 bg-[#F7F6F2] border border-[#E4E2DC] rounded-[10px]">
+                    <span className="text-xs text-[#71717A] block">Expired</span>
+                    <span className="text-[24px] font-medium text-[#B91C1C] leading-tight mt-1 block tabular-nums">
+                      2
+                    </span>
                   </div>
                 </div>
 
-                {/* Table representation */}
-                <div className="border border-[#D9DEDA] rounded-md overflow-hidden">
-                  <div className="bg-[#F1F3F1] px-3 py-2 border-b border-[#D9DEDA] text-[11px] font-bold text-slate-600 grid grid-cols-12">
-                    <span className="col-span-5">Product</span>
-                    <span className="col-span-4">Provider / Plan</span>
+                {/* Proportional Bar */}
+                <div className="space-y-2">
+                  <div className="w-full h-2 bg-[#EFECE6] rounded-[4px] overflow-hidden flex gap-0.5">
+                    <div className="bg-[#15803D] h-full" style={{ width: '71%' }} />
+                    <div className="bg-[#A16207] h-full" style={{ width: '14.5%' }} />
+                    <div className="bg-[#B91C1C] h-full" style={{ width: '14.5%' }} />
+                  </div>
+                </div>
+
+                {/* Ledger Rows */}
+                <div className="border border-[#E4E2DC] rounded-[10px] overflow-hidden">
+                  <div className="bg-[#FAF9F6] px-4 py-2.5 border-b border-[#E4E2DC] text-xs font-medium text-[#71717A] grid grid-cols-12 gap-2">
+                    <span className="col-span-5">Equipment</span>
+                    <span className="col-span-4">Coverage plan</span>
                     <span className="col-span-3 text-right">Status</span>
                   </div>
-                  <div className="divide-y divide-[#D9DEDA] text-xs">
-                    <div className="px-3 py-2.5 grid grid-cols-12 items-center bg-white">
-                      <div className="col-span-5">
-                        <p className="font-semibold text-[#101827]">MacBook Pro 16"</p>
-                        <p className="text-[10px] text-slate-400">Apple • Laptop</p>
+                  <div className="divide-y divide-[#E4E2DC]">
+                    {previewRows.map((row) => (
+                      <div
+                        key={row.name}
+                        className="px-4 py-3 grid grid-cols-12 gap-2 items-center bg-white"
+                      >
+                        <div className="col-span-5 min-w-0">
+                          <p className="text-[13px] font-medium text-[#18181B] truncate">
+                            {row.name}
+                          </p>
+                          <p className="text-xs font-mono text-[#71717A] truncate mt-0.5">
+                            {row.meta}
+                          </p>
+                        </div>
+                        <div className="col-span-4 min-w-0 pr-2">
+                          <p className="text-[13px] text-[#52525B] truncate">
+                            {row.provider}
+                          </p>
+                          <div className="w-full h-1 bg-[#EFECE6] rounded-full mt-1.5 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${row.barColor}`}
+                              style={{ width: `${row.progress}%` }}
+                            />
+                          </div>
+                        </div>
+                        <div className="col-span-3 flex justify-end">
+                          <StatusBadge
+                            status={row.status}
+                            daysRemaining={row.daysRemaining}
+                            size="sm"
+                          />
+                        </div>
                       </div>
-                      <div className="col-span-4 text-slate-600 text-[11px]">
-                        AppleCare+ (240d left)
-                      </div>
-                      <div className="col-span-3 text-right">
-                        <StatusBadge status="active" daysRemaining={240} size="sm" />
-                      </div>
-                    </div>
-                    <div className="px-3 py-2.5 grid grid-cols-12 items-center bg-white">
-                      <div className="col-span-5">
-                        <p className="font-semibold text-[#101827]">Dell UltraSharp 32"</p>
-                        <p className="text-[10px] text-slate-400">Dell • Monitor</p>
-                      </div>
-                      <div className="col-span-4 text-slate-600 text-[11px]">
-                        Dell ProSupport (18d left)
-                      </div>
-                      <div className="col-span-3 text-right">
-                        <StatusBadge status="expiring soon" daysRemaining={18} size="sm" />
-                      </div>
-                    </div>
-                    <div className="px-3 py-2.5 grid grid-cols-12 items-center bg-white">
-                      <div className="col-span-5">
-                        <p className="font-semibold text-[#101827]">Sony WH-1000XM5</p>
-                        <p className="text-[10px] text-slate-400">Sony • Audio</p>
-                      </div>
-                      <div className="col-span-4 text-slate-600 text-[11px]">
-                        Manufacturer Standard
-                      </div>
-                      <div className="col-span-3 text-right">
-                        <StatusBadge status="expired" daysRemaining={-42} size="sm" />
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
 
-                <div className="p-3 bg-[#F1F3F1] border border-[#D9DEDA] rounded-md flex items-center justify-between text-xs text-slate-600">
+                <div className="px-4 py-3 bg-[#FAF9F6] border border-[#E4E2DC] rounded-[10px] flex items-center justify-between text-xs text-[#52525B]">
                   <div className="flex items-center gap-2">
-                    <FileCheck className="w-4 h-4 text-[#0F6B68]" />
-                    <span>Purchase invoices and warranty cards verified</span>
+                    <FileCheck className="w-4 h-4 text-[#0F6B68]" strokeWidth={1.5} />
+                    <span>Purchase invoices and policy cards archived in private vault</span>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-500">Private Bucket</span>
+                  <span className="font-mono text-[#71717A] hidden sm:inline">
+                    Signed URLs
+                  </span>
                 </div>
               </div>
             </div>
@@ -269,31 +294,33 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Capabilities Section */}
-      <section className="py-14 sm:py-18 bg-white border-y border-[#D9DEDA]">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <h2 className="text-2xl font-bold text-[#101827] tracking-tight">
-              Everything you need to manage product warranties
+      {/* Capabilities */}
+      <section className="py-20 bg-white border-y border-[#E4E2DC]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-8">
+          <div className="max-w-xl mb-12">
+            <h2 className="text-[28px] font-medium text-[#18181B] tracking-[-0.015em] leading-[1.2]">
+              Built for clear equipment records
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Track equipment, coverage periods, repair history, and invoices in one structured system.
+            <p className="mt-3 text-[15px] text-[#52525B] leading-[1.5]">
+              Every receipt, policy date, and repair invoice stays linked to the hardware it covers.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {capabilities.map((cap, idx) => {
               const Icon = cap.icon;
               return (
                 <div
                   key={idx}
-                  className="p-5 rounded-lg border border-[#D9DEDA] bg-white hover:border-slate-400 transition-colors"
+                  className="p-6 rounded-[12px] border border-[#E4E2DC] bg-[#F7F6F2]/50 hover:border-[#D4D1C8] transition-colors duration-150"
                 >
-                  <div className="w-8 h-8 rounded-md bg-[#F1F3F1] text-[#0F6B68] flex items-center justify-center mb-3.5 border border-[#D9DEDA]">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-sm font-bold text-[#101827] mb-1.5">{cap.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed font-normal">{cap.desc}</p>
+                  <Icon className="w-4 h-4 text-[#71717A] mb-4" strokeWidth={1.5} />
+                  <h3 className="text-[15px] font-medium text-[#18181B] mb-2">
+                    {cap.title}
+                  </h3>
+                  <p className="text-[14px] text-[#52525B] leading-[1.55]">
+                    {cap.desc}
+                  </p>
                 </div>
               );
             })}
@@ -301,67 +328,80 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How it Works / Workflow */}
-      <section className="py-14 sm:py-18 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto w-full">
-        <div className="max-w-2xl mb-10">
-          <h2 className="text-2xl font-bold text-[#101827] tracking-tight">
+      {/* Workflow */}
+      <section className="py-20 px-6 lg:px-8 max-w-[1440px] mx-auto w-full">
+        <div className="max-w-xl mb-12">
+          <h2 className="text-[28px] font-medium text-[#18181B] tracking-[-0.015em] leading-[1.2]">
             How WarrantyFlow works
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            A three-step lifecycle model from initial purchase to retirement.
+          <p className="mt-3 text-[15px] text-[#52525B] leading-[1.5]">
+            Three steps from initial purchase to full lifecycle coverage.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {workflowSteps.map((s, idx) => (
-            <div key={idx} className="p-6 rounded-lg border border-[#D9DEDA] bg-white">
-              <span className="text-xs font-mono font-bold text-[#0F6B68] block mb-2">{s.step}</span>
-              <h3 className="text-sm font-bold text-[#101827] mb-1.5">{s.title}</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">{s.desc}</p>
+          {workflowSteps.map((s) => (
+            <div
+              key={s.step}
+              className="p-6 rounded-[12px] border border-[#E4E2DC] bg-white"
+            >
+              <span className="text-xs font-mono font-medium text-[#0F6B68] block mb-3">
+                {s.step}
+              </span>
+              <h3 className="text-[15px] font-medium text-[#18181B] mb-2">
+                {s.title}
+              </h3>
+              <p className="text-[14px] text-[#52525B] leading-[1.55]">
+                {s.desc}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Bottom CTA */}
-      <section className="py-12 bg-[#101827] text-white">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <section className="py-16 bg-[#141517] text-[#EDEDED]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <h3 className="text-xl font-bold tracking-tight">Ready to organize your equipment warranties?</h3>
-            <p className="text-xs text-slate-400 mt-1">
-              Start tracking hardware agreements, invoices, and maintenance logs today.
+            <h3 className="text-[22px] font-medium text-[#EDEDED] tracking-[-0.015em]">
+              Keep every warranty within reach
+            </h3>
+            <p className="text-[14px] text-[#A1A1AA] mt-1.5">
+              Start organizing hardware warranties, invoices, and service history.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <Link
               to="/register"
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#0F6B68] hover:bg-[#0B5754] rounded-md transition-colors"
+              className="inline-flex items-center h-10 px-5 text-[14px] font-medium text-[#141517] bg-[#EDEDED] hover:bg-white rounded-[8px] transition-colors duration-150"
             >
-              Create Account
+              Create account
             </Link>
             <Link
               to="/login"
-              className="px-4 py-2 text-xs font-medium text-slate-300 bg-[#172235] hover:bg-[#233045] rounded-md transition-colors"
+              className="inline-flex items-center h-10 px-5 text-[14px] font-medium text-[#EDEDED] bg-[#222428] border border-white/10 hover:bg-[#2B2E33] rounded-[8px] transition-colors duration-150"
             >
-              Sign In
+              Sign in
             </Link>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-[#D9DEDA] py-6 text-xs text-slate-500">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="bg-white border-t border-[#E4E2DC] py-6 text-xs text-[#71717A]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#0F6B68]" />
-            <span className="font-semibold text-[#101827]">WarrantyFlow</span>
-            <span>&mdash; Warranty & Asset Management System</span>
+            <ShieldCheck className="w-4 h-4 text-[#0F6B68]" strokeWidth={1.5} />
+            <span className="font-medium text-[#18181B]">WarrantyFlow</span>
+            <span>&mdash; Equipment and warranty ledger</span>
           </div>
-          <div className="flex items-center gap-4 text-xs text-slate-500">
-            <Link to="/login" className="hover:text-[#101827] transition-colors">Sign In</Link>
-            <Link to="/register" className="hover:text-[#101827] transition-colors">Register</Link>
-            <span>&bull;</span>
-            <span>Warranty Management Platform</span>
+          <div className="flex items-center gap-5 text-xs text-[#71717A]">
+            <Link to="/login" className="hover:text-[#18181B] transition-colors duration-150">
+              Sign in
+            </Link>
+            <Link to="/register" className="hover:text-[#18181B] transition-colors duration-150">
+              Create account
+            </Link>
           </div>
         </div>
       </footer>

@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
 
@@ -186,9 +187,122 @@ async function updateProfile(req, res, next) {
   }
 }
 
+// POST /api/auth/firebase
+async function firebaseLogin(req, res, next) {
+  try {
+    const { idToken, name: fallbackName, email: fallbackEmail } = req.body || {};
+
+    if (!idToken || typeof idToken !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'Firebase ID token is required.',
+      });
+    }
+
+    let verifiedEmail = null;
+    let verifiedName = null;
+
+    // Verify token with Firebase Identity Toolkit if FIREBASE_WEB_API_KEY is configured
+    if (process.env.FIREBASE_WEB_API_KEY && typeof fetch === 'function') {
+      const verifyUrl = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(
+        process.env.FIREBASE_WEB_API_KEY
+      )}`;
+      const verifyRes = await fetch(verifyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      });
+
+      if (!verifyRes.ok) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid or expired Firebase authentication token.',
+        });
+      }
+
+      const data = await verifyRes.json();
+      const fbUser = data?.users?.[0];
+      if (!fbUser || !fbUser.email) {
+        return res.status(401).json({
+          success: false,
+          message: 'Unable to verify Firebase account email.',
+        });
+      }
+
+      verifiedEmail = fbUser.email.trim().toLowerCase();
+      verifiedName = (fbUser.displayName || fallbackName || verifiedEmail.split('@')[0]).trim();
+    } else {
+      // Decode JWT payload when running in local/development mode without backend Firebase key
+      const parts = idToken.split('.');
+      if (parts.length !== 3) {
+        return res.status(401).json({
+          success: false,
+          message: 'Malformed Firebase authentication token.',
+        });
+      }
+
+      let payload;
+      try {
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        payload = JSON.parse(Buffer.from(base64, 'base64').toString('utf8'));
+      } catch {
+        return res.status(401).json({
+          success: false,
+          message: 'Unable to decode Firebase authentication token.',
+        });
+      }
+
+      const rawEmail = payload?.email || fallbackEmail;
+      if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(rawEmail).trim())) {
+        return res.status(400).json({
+          success: false,
+          message: 'Valid email address is required from Firebase account.',
+        });
+      }
+
+      verifiedEmail = String(rawEmail).trim().toLowerCase();
+      verifiedName = String(payload?.name || fallbackName || verifiedEmail.split('@')[0]).trim();
+    }
+
+    let user = await userModel.findByEmail(verifiedEmail);
+
+    if (!user) {
+      // Provision account in PostgreSQL with a secure random password hash
+      const randomSecret = crypto.randomBytes(32).toString('hex');
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(randomSecret, salt);
+
+      user = await userModel.create({
+        name: verifiedName,
+        email: verifiedEmail,
+        password: hashedPassword,
+        role: 'user',
+      });
+    }
+
+    const token = generateToken(user);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Signed in with Firebase successfully.',
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        authProvider: 'firebase',
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   register,
   login,
+  firebaseLogin,
   getProfile,
   updateProfile,
 };
