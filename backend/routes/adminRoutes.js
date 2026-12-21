@@ -11,5 +11,10 @@ router.get('/admin/stats', verifyToken, requireAdmin, adminController.getAdminSt
 router.get('/admin/users', verifyToken, requireAdmin, adminController.getUsers);
 router.put('/admin/users/:id/role', verifyToken, requireAdmin, adminController.updateUserRole);
 router.delete('/admin/users/:id', verifyToken, requireAdmin, adminController.deleteUser);
+router.post('/admin/send-expiring-reminders', verifyToken, requireAdmin, adminController.sendExpiringRemindersBatch);
+
+// Automated Vercel Cron endpoint for daily warranty expiry reminders
+router.get('/cron/reminders', adminController.runCronReminders);
+router.post('/cron/reminders', adminController.runCronReminders);
 
 module.exports = router;

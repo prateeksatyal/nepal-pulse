@@ -27,6 +27,7 @@ export default function AdminUsersPage() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
+  const [isInMemoryDb, setIsInMemoryDb] = useState(false);
 
   // Delete modal
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -35,6 +36,14 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     fetchUsers();
+    axiosClient
+      .get('/health')
+      .then((res) => {
+        if (String(res.data?.database || '').toLowerCase().includes('in-memory')) {
+          setIsInMemoryDb(true);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const fetchUsers = async () => {
@@ -128,6 +137,15 @@ export default function AdminUsersPage() {
           </p>
         </div>
       </div>
+
+      {isInMemoryDb && (
+        <div className="p-4 bg-[#FEF7E0] border border-[#A16207]/20 rounded-[10px] flex items-start gap-2.5 text-[13px] text-[#A16207]">
+          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+          <span>
+            Running in temporary in-memory database mode (<span className="font-mono">pg-mem</span>). Accounts created on another serverless instance will not persist across restarts until <span className="font-mono">DATABASE_URL</span> is configured.
+          </span>
+        </div>
+      )}
 
       {error && (
         <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between text-xs text-rose-800">

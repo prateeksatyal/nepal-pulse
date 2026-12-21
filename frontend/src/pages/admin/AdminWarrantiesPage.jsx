@@ -2,14 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Shield,
-  Search,
   Eye,
   Mail,
-  CheckCircle2,
-  Calendar,
-  Building2,
-  ArrowUpRight,
+  Check,
+  Send,
   ExternalLink,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -27,6 +26,8 @@ export default function AdminWarrantiesPage() {
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
   const [emailStatus, setEmailStatus] = useState({});
+  const [batchSending, setBatchSending] = useState(false);
+  const [batchResult, setBatchResult] = useState(null);
 
   useEffect(() => {
     fetchWarranties();
@@ -58,184 +59,229 @@ export default function AdminWarrantiesPage() {
         [warrantyId]: 'sent',
         [`${warrantyId}_preview`]: res.data.previewUrl,
       }));
-    } catch (err) {
+    } catch {
       setEmailStatus((prev) => ({ ...prev, [warrantyId]: 'error' }));
     }
   };
 
+  const handleSendAllExpiring = async () => {
+    setBatchSending(true);
+    setBatchResult(null);
+    try {
+      const res = await axiosClient.post('/admin/send-expiring-reminders', { daysWindow: 30 });
+      setBatchResult({
+        type: 'success',
+        message: res.data.message,
+        results: res.data.results || [],
+      });
+    } catch (err) {
+      setBatchResult({
+        type: 'error',
+        message: err.response?.data?.message || 'Failed to dispatch expiring warranty alerts.',
+        results: [],
+      });
+    } finally {
+      setBatchSending(false);
+    }
+  };
+
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6 animate-fade-rise">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#D9DEDA]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[#E4E2DC]">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#F1F3F1] text-[#0F6B68] border border-[#D9DEDA]">
-              <Shield className="w-3.5 h-3.5 text-[#0F6B68]" />
-              All Warranties
+          <div className="flex items-baseline gap-3">
+            <h1 className="text-[28px] font-medium text-[#18181B] tracking-[-0.02em] leading-[1.15]">
+              All warranties
+            </h1>
+            <span className="text-xs font-mono text-[#71717A] tabular-nums">
+              {pagination.total || warranties.length} total
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#101827] tracking-tight mt-1.5">
-            Warranties Directory
-          </h1>
-          <p className="text-xs sm:text-sm text-[#4B5563] mt-1 max-w-3xl">
-            View and manage warranty coverage and expiry reminders across all accounts.
+          <p className="text-[14px] text-[#71717A] mt-1">
+            Coverage status and automatic daily expiry alerts across all accounts
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={handleSendAllExpiring}
+          disabled={batchSending}
+          className="inline-flex items-center gap-2 h-9 px-4 bg-[#0F6B68] hover:bg-[#0B5552] text-white text-[13px] font-medium rounded-[8px] transition-colors duration-150 disabled:opacity-50 shadow-xs"
+        >
+          <Send className="w-4 h-4" strokeWidth={1.5} />
+          <span>{batchSending ? 'Sending alerts...' : 'Send expiring alerts'}</span>
+        </button>
       </div>
 
+      {batchResult && (
+        <div
+          className={`p-4 rounded-[10px] border text-[13px] space-y-2 ${
+            batchResult.type === 'success'
+              ? 'bg-[#ECF7EF] border-[#15803D]/20 text-[#15803D]'
+              : 'bg-[#FDECEC] border-[#B91C1C]/20 text-[#B91C1C]'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 font-medium">
+            {batchResult.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
+            ) : (
+              <AlertCircle className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
+            )}
+            <span>{batchResult.message}</span>
+          </div>
+          {batchResult.results.some((r) => r.previewUrl && String(r.previewUrl).startsWith('http')) && (
+            <div className="flex flex-wrap gap-3 pl-6 text-xs">
+              {batchResult.results
+                .filter((r) => r.previewUrl && String(r.previewUrl).startsWith('http'))
+                .map((r) => (
+                  <a
+                    key={r.warrantyId}
+                    href={r.previewUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 underline hover:opacity-80"
+                  >
+                    <span>Preview: {r.productName}</span>
+                    <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
+                  </a>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Toolbar */}
-      <div className="bg-white p-3.5 rounded-lg border border-[#D9DEDA] flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="w-full sm:max-w-md">
+      <div className="bg-white p-4 rounded-[12px] border border-[#E4E2DC] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="w-full sm:flex-1">
           <SearchBar
             value={search}
             onChange={(val) => {
               setSearch(val);
               setPage(1);
             }}
-            placeholder="Search warranties by provider, type, or product..."
+            placeholder="Search warranties by provider, type, or product"
           />
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+        <div className="w-full sm:w-auto">
           <select
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full sm:w-44 px-3 py-2 bg-white border border-[#D9DEDA] rounded-md text-xs font-medium text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#0F6B68] focus:border-[#0F6B68]"
+            className="w-full sm:w-48 h-9 px-3 bg-white border border-[#E4E2DC] rounded-[8px] text-[13px] text-[#18181B] focus:outline-none focus:ring-2 focus:ring-[#0F6B68]/20 focus:border-[#0F6B68]"
           >
-            <option value="">All Statuses</option>
-            <option value="active">Active Only</option>
-            <option value="expiring soon">Expiring Soon (&lt; 30d)</option>
-            <option value="expired">Expired Only</option>
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="expiring soon">Expiring soon (&lt; 30d)</option>
+            <option value="expired">Expired</option>
           </select>
         </div>
       </div>
 
       {/* Content */}
       {loading ? (
-        <LoadingSpinner label="Loading all warranties..." />
+        <LoadingSpinner label="Loading warranties" />
       ) : warranties.length === 0 ? (
         <EmptyState
           title="No warranties found"
-          description={search || statusFilter ? "No warranty records match your criteria." : "No warranties registered in the system."}
+          description={
+            search || statusFilter
+              ? 'No warranty records match your criteria.'
+              : 'No warranties registered in the system.'
+          }
           icon={Shield}
         />
       ) : (
-        <div className="bg-white rounded-lg border border-[#D9DEDA] overflow-hidden">
-          {/* Desktop Table View */}
+        <div className="bg-white rounded-[12px] border border-[#E4E2DC] overflow-hidden">
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#F1F3F1] border-b border-[#D9DEDA] text-[11px] font-semibold text-[#4B5563] uppercase tracking-wider">
-                  <th className="py-3 px-4">Product</th>
-                  <th className="py-3 px-4">Owner</th>
-                  <th className="py-3 px-4">Provider</th>
-                  <th className="py-3 px-4">Dates</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-center">Reminder</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                <tr className="bg-[#FAF9F6] border-b border-[#E4E2DC] text-xs font-medium text-[#71717A]">
+                  <th className="py-3 px-4 font-medium">Product</th>
+                  <th className="py-3 px-4 font-medium">Owner</th>
+                  <th className="py-3 px-4 font-medium">Provider</th>
+                  <th className="py-3 px-4 font-medium">Dates</th>
+                  <th className="py-3 px-4 font-medium">Status</th>
+                  <th className="py-3 px-4 font-medium text-center">Reminder</th>
+                  <th className="py-3 px-4 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9DEDA]">
+              <tbody className="divide-y divide-[#E4E2DC]">
                 {warranties.map((w) => (
-                  <tr key={w.id} className="hover:bg-[#F7F7F4] transition-colors group">
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-md bg-[#F1F3F1] text-[#0F6B68] border border-[#D9DEDA] flex items-center justify-center font-bold text-xs flex-shrink-0">
-                          <Shield className="w-3.5 h-3.5" />
-                        </div>
-                        <div>
-                          <Link
-                            to={`/warranties/${w.id}`}
-                            className="font-bold text-[#101827] hover:text-[#0F6B68] transition-colors inline-flex items-center gap-1 group-hover:underline"
-                          >
-                            <span>{w.product_name}</span>
-                            <ArrowUpRight className="w-3 h-3 text-[#6B7280] group-hover:text-[#0F6B68]" />
-                          </Link>
-                          <span className="text-[11px] text-[#6B7280] block">{w.product_brand}</span>
-                        </div>
-                      </div>
+                  <tr key={w.id} className="table-row-hover">
+                    <td className="py-3.5 px-4">
+                      <Link
+                        to={`/warranties/${w.id}`}
+                        className="font-medium text-[#18181B] hover:text-[#0F6B68] transition-colors duration-150 block truncate max-w-xs"
+                      >
+                        {w.product_name}
+                      </Link>
+                      <span className="text-xs text-[#71717A]">{w.product_brand}</span>
                     </td>
 
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-[#F1F3F1] text-[#111827] border border-[#D9DEDA] flex items-center justify-center font-bold text-[10px]">
-                          {(w.owner_name || 'U').charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <span className="font-medium text-[#101827] text-xs block">{w.owner_name || 'User'}</span>
-                          <span className="text-[10px] text-[#6B7280]">{w.owner_email}</span>
-                        </div>
-                      </div>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span className="font-medium text-[#18181B] block">{w.owner_name || 'User'}</span>
+                      <span className="text-xs text-[#71717A]">{w.owner_email}</span>
                     </td>
 
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5 font-semibold text-[#101827] text-xs">
-                        <Building2 className="w-3.5 h-3.5 text-[#6B7280]" />
-                        <span>{w.provider}</span>
-                      </div>
-                      <span className="text-[11px] text-[#6B7280] block mt-0.5">
-                        {w.warranty_type}
-                      </span>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <div className="font-medium text-[#18181B]">{w.provider}</div>
+                      <span className="text-xs text-[#71717A]">{w.warranty_type}</span>
                     </td>
 
-                    <td className="py-3 px-4 text-xs text-[#4B5563] whitespace-nowrap">
-                      <div className="flex items-center gap-1 font-medium text-[#101827]">
-                        <Calendar className="w-3.5 h-3.5 text-[#6B7280]" />
-                        <span>Expires: {formatDate(w.end_date)}</span>
-                      </div>
-                      <span className="text-[11px] text-[#6B7280] block mt-0.5">
-                        Started: {formatDate(w.start_date)}
-                      </span>
+                    <td className="py-3.5 px-4 text-xs font-mono tabular-nums whitespace-nowrap">
+                      <div className="text-[#18181B]">Ends {formatDate(w.end_date)}</div>
+                      <span className="text-[#71717A]">Started {formatDate(w.start_date)}</span>
                     </td>
 
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <StatusBadge status={w.status} daysRemaining={w.days_remaining} />
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <StatusBadge status={w.status} daysRemaining={w.days_remaining} size="sm" />
                     </td>
 
-                    <td className="py-3 px-4 text-center whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <div className="inline-flex flex-col items-center gap-1">
                         <button
                           type="button"
                           onClick={() => handleSendReminder(w.id)}
                           disabled={emailStatus[w.id] === 'sending'}
-                          className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors inline-flex items-center gap-1.5 ${
-                            emailStatus[w.id] === 'sent'
-                              ? 'bg-[#EAF6EC] text-[#15803D] border-[#15803D]/20'
-                              : 'bg-[#F1F3F1] text-[#111827] border-[#D9DEDA] hover:bg-[#D9DEDA]'
-                          } disabled:opacity-50`}
+                          className="h-8 px-2.5 text-xs font-medium rounded-[6px] border border-[#E4E2DC] text-[#18181B] bg-white hover:bg-[#F7F6F2] transition-colors duration-150 inline-flex items-center gap-1.5 disabled:opacity-50"
                         >
-                          <Mail className="w-3 h-3 text-[#0F6B68]" />
-                          <span>
-                            {emailStatus[w.id] === 'sending'
-                              ? 'Sending...'
-                              : emailStatus[w.id] === 'sent'
-                              ? 'Sent ✓'
-                              : 'Send Alert'}
-                          </span>
+                          {emailStatus[w.id] === 'sent' ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#15803D]" strokeWidth={1.75} />
+                              <span>Sent</span>
+                            </>
+                          ) : (
+                            <>
+                              <Mail className="w-3.5 h-3.5 text-[#71717A]" strokeWidth={1.5} />
+                              <span>{emailStatus[w.id] === 'sending' ? 'Sending...' : 'Send alert'}</span>
+                            </>
+                          )}
                         </button>
-                        {emailStatus[`${w.id}_preview`] && (
-                          <a
-                            href={emailStatus[`${w.id}_preview`]}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[10px] font-semibold text-[#0F6B68] hover:underline inline-flex items-center gap-0.5"
-                          >
-                            <span>Preview</span>
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
-                        )}
+                        {emailStatus[`${w.id}_preview`] &&
+                          String(emailStatus[`${w.id}_preview`]).startsWith('http') && (
+                            <a
+                              href={emailStatus[`${w.id}_preview`]}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-xs font-medium text-[#0F6B68] hover:underline inline-flex items-center gap-1"
+                            >
+                              <span>Preview</span>
+                              <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
+                            </a>
+                          )}
                       </div>
                     </td>
 
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <Link
                         to={`/warranties/${w.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-[#D9DEDA] text-[#111827] bg-[#F1F3F1] hover:bg-[#D9DEDA] transition-colors"
+                        className="inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium rounded-[6px] border border-[#E4E2DC] text-[#18181B] bg-white hover:bg-[#F7F6F2] transition-colors duration-150"
                       >
-                        <Eye className="w-3 h-3 text-[#6B7280]" />
+                        <Eye className="w-3.5 h-3.5 text-[#71717A]" strokeWidth={1.5} />
                         <span>View</span>
                       </Link>
                     </td>
@@ -245,69 +291,42 @@ export default function AdminWarrantiesPage() {
             </table>
           </div>
 
-          {/* Mobile Stacked Card View */}
-          <div className="block md:hidden divide-y divide-[#D9DEDA]">
+          <div className="block md:hidden divide-y divide-[#E4E2DC]">
             {warranties.map((w) => (
-              <div key={w.id} className="p-4 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-md bg-[#F1F3F1] text-[#0F6B68] border border-[#D9DEDA] flex items-center justify-center font-bold text-xs flex-shrink-0">
-                      <Shield className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <Link
-                        to={`/warranties/${w.id}`}
-                        className="font-bold text-sm text-[#101827] hover:text-[#0F6B68] transition-colors"
-                      >
-                        {w.product_name}
-                      </Link>
-                      <span className="text-xs text-[#6B7280] block">
-                        {w.provider} • {w.warranty_type}
-                      </span>
-                    </div>
+              <div key={w.id} className="p-4 space-y-2.5 table-row-hover">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={`/warranties/${w.id}`}
+                      className="font-medium text-[14px] text-[#18181B] hover:text-[#0F6B68] truncate block"
+                    >
+                      {w.product_name}
+                    </Link>
+                    <p className="text-xs text-[#71717A] mt-0.5">
+                      {w.provider} &middot; {w.owner_name || 'User'}
+                    </p>
                   </div>
-                  <StatusBadge status={w.status} daysRemaining={w.days_remaining} />
+                  <StatusBadge status={w.status} daysRemaining={w.days_remaining} size="sm" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-[#F1F3F1]">
-                  <div>
-                    <span className="text-[11px] text-[#6B7280] block">Owner</span>
-                    <span className="font-medium text-[#111827]">{w.owner_name || 'User'}</span>
+                <div className="flex items-center justify-between text-xs text-[#52525B] pt-1">
+                  <span className="font-mono tabular-nums">Ends {formatDate(w.end_date)}</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSendReminder(w.id)}
+                      disabled={emailStatus[w.id] === 'sending'}
+                      className="h-7 px-2.5 text-xs font-medium rounded-[6px] border border-[#E4E2DC] text-[#18181B] bg-white hover:bg-[#F7F6F2]"
+                    >
+                      {emailStatus[w.id] === 'sent' ? 'Sent' : 'Send alert'}
+                    </button>
+                    <Link
+                      to={`/warranties/${w.id}`}
+                      className="h-7 px-2.5 text-xs font-medium rounded-[6px] border border-[#E4E2DC] text-[#18181B] bg-white hover:bg-[#F7F6F2] inline-flex items-center"
+                    >
+                      View
+                    </Link>
                   </div>
-                  <div>
-                    <span className="text-[11px] text-[#6B7280] block">Expires</span>
-                    <span className="font-medium text-[#4B5563]">{formatDate(w.end_date)}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-[#F1F3F1]">
-                  <button
-                    type="button"
-                    onClick={() => handleSendReminder(w.id)}
-                    disabled={emailStatus[w.id] === 'sending'}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors inline-flex items-center gap-1.5 ${
-                      emailStatus[w.id] === 'sent'
-                        ? 'bg-[#EAF6EC] text-[#15803D] border-[#15803D]/20'
-                        : 'bg-[#F1F3F1] text-[#111827] border-[#D9DEDA] hover:bg-[#D9DEDA]'
-                    } disabled:opacity-50`}
-                  >
-                    <Mail className="w-3 h-3 text-[#0F6B68]" />
-                    <span>
-                      {emailStatus[w.id] === 'sending'
-                        ? 'Sending...'
-                        : emailStatus[w.id] === 'sent'
-                        ? 'Sent ✓'
-                        : 'Send Alert'}
-                    </span>
-                  </button>
-
-                  <Link
-                    to={`/warranties/${w.id}`}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded bg-[#F1F3F1] hover:bg-[#D9DEDA] text-[#111827] border border-[#D9DEDA] transition-colors"
-                  >
-                    <Eye className="w-3.5 h-3.5 text-[#6B7280]" />
-                    <span>View</span>
-                  </Link>
                 </div>
               </div>
             ))}
