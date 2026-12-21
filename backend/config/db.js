@@ -15,8 +15,15 @@ async function initializeDb() {
   
   if (!forceMemory) {
     try {
+      const isLocalDb =
+        (process.env.DATABASE_URL && process.env.DATABASE_URL.includes('localhost')) ||
+        (!process.env.DATABASE_URL && (!process.env.PGHOST || process.env.PGHOST === 'localhost'));
+
       const config = process.env.DATABASE_URL
-        ? { connectionString: process.env.DATABASE_URL }
+        ? {
+            connectionString: process.env.DATABASE_URL,
+            ...(isLocalDb ? {} : { ssl: { rejectUnauthorized: false } }),
+          }
         : {
             user: process.env.PGUSER || 'postgres',
             password: process.env.PGPASSWORD || 'postgres',

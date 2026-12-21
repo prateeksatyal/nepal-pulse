@@ -202,8 +202,8 @@ async function firebaseLogin(req, res, next) {
     let verifiedEmail = null;
     let verifiedName = null;
 
-    // Verify token with Firebase Identity Toolkit if FIREBASE_WEB_API_KEY is configured
-    if (process.env.FIREBASE_WEB_API_KEY && typeof fetch === 'function') {
+    // Verify token with Firebase Identity Toolkit if FIREBASE_WEB_API_KEY is configured (skip live call in test env)
+    if (process.env.FIREBASE_WEB_API_KEY && process.env.NODE_ENV !== 'test' && typeof fetch === 'function') {
       const verifyUrl = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(
         process.env.FIREBASE_WEB_API_KEY
       )}`;
