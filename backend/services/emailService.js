@@ -60,39 +60,36 @@ async function sendWarrantyReminder(recipientEmail, recipientName, details) {
   const clientUrl = process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173';
   const productLink = `${clientUrl}/products/${productId}`;
 
-  const subject = `⚠️ Warranty Expiry Reminder: ${productName} expires in ${daysRemaining} days`;
+  const subject = `Warranty reminder: ${productName} expires in ${daysRemaining} day(s)`;
 
   const htmlContent = `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
-      <div style="background-color: #0284c7; color: white; padding: 20px; text-align: center;">
-        <h2 style="margin: 0; font-size: 22px;">WarrantyFlow</h2>
-        <p style="margin: 5px 0 0 0; opacity: 0.9;">Warranty Expiry Notice</p>
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #18181B; max-width: 580px; margin: 0 auto; border: 1px solid #E4E2DC; border-radius: 10px; overflow: hidden; background-color: #FFFFFF;">
+      <div style="background-color: #141517; color: #EDEDED; padding: 18px 24px;">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600;">WarrantyFlow</h2>
+        <p style="margin: 4px 0 0 0; font-size: 12px; color: #A1A1AA;">Warranty coverage notice</p>
       </div>
       <div style="padding: 24px;">
-        <p>Hello <strong>${recipientName || 'Valued User'}</strong>,</p>
-        <p>This is an automated reminder that the warranty for your registered product is approaching expiration:</p>
+        <p style="margin-top: 0;">Hi ${recipientName || 'there'},</p>
+        <p>Your warranty coverage for the following item is approaching its expiration date:</p>
         
-        <div style="background-color: #f8fafc; border-left: 4px solid #f59e0b; padding: 16px; margin: 20px 0; border-radius: 4px;">
+        <div style="background-color: #F7F6F2; border-left: 3px solid #0F6B68; padding: 14px 16px; margin: 18px 0; border-radius: 6px;">
           <p style="margin: 4px 0;"><strong>Product:</strong> ${productName}</p>
-          <p style="margin: 4px 0;"><strong>Warranty Provider:</strong> ${provider}</p>
-          <p style="margin: 4px 0;"><strong>Expiry Date:</strong> ${endDate}</p>
-          <p style="margin: 4px 0;"><strong>Days Remaining:</strong> <span style="color: #d97706; font-weight: bold;">${daysRemaining} day(s)</span></p>
+          <p style="margin: 4px 0;"><strong>Provider:</strong> ${provider}</p>
+          <p style="margin: 4px 0;"><strong>Expiry date:</strong> ${endDate}</p>
+          <p style="margin: 4px 0;"><strong>Remaining:</strong> ${daysRemaining} day(s)</p>
         </div>
 
-        <p>To view your warranty details, download receipts, or request service before expiration, click below:</p>
+        <p>You can review your warranty terms, receipts, or service history in your workspace:</p>
         
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="${productLink}" style="background-color: #0284c7; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
-            View Product & Warranty Details
+        <div style="margin: 24px 0;">
+          <a href="${productLink}" style="background-color: #0F6B68; color: #FFFFFF; padding: 10px 18px; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 500; display: inline-block;">
+            View product details
           </a>
         </div>
 
-        <p style="font-size: 13px; color: #64748b;">
-          If you have already renewed this warranty or no longer own this product, you can update your records in the dashboard.
+        <p style="font-size: 13px; color: #71717A; margin-bottom: 0;">
+          If you have already renewed this coverage, you can update the dates in WarrantyFlow.
         </p>
-      </div>
-      <div style="background-color: #f1f5f9; padding: 12px 24px; font-size: 12px; color: #64748b; text-align: center;">
-        WarrantyFlow &bull; Automated Warranty & Asset Notification System
       </div>
     </div>
   `;
@@ -104,8 +101,10 @@ async function sendWarrantyReminder(recipientEmail, recipientName, details) {
 
   try {
     const activeTransporter = await getTransporter();
+    const fromAddress = process.env.EMAIL_FROM || (process.env.EMAIL_USER ? `"WarrantyFlow" <${process.env.EMAIL_USER}>` : '"WarrantyFlow" <no-reply@warrantyflow.local>');
     const mailOptions = {
-      from: process.env.EMAIL_FROM || '"WarrantyFlow" <no-reply@warrantyflow.local>',
+      from: fromAddress,
+      replyTo: process.env.EMAIL_USER || undefined,
       to: recipientEmail,
       subject: subject,
       text: textContent,
